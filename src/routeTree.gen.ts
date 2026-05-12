@@ -9,38 +9,117 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UnauthorizedRouteImport } from './routes/_unauthorized'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
+import { Route as UnauthorizedOauth2RedirectRouteImport } from './routes/_unauthorized/oauth2/redirect'
+import { Route as UnauthorizedAuthRegisterRouteImport } from './routes/_unauthorized/auth/register'
+import { Route as UnauthorizedAuthLoginRouteImport } from './routes/_unauthorized/auth/login'
 
+const UnauthorizedRoute = UnauthorizedRouteImport.update({
+  id: '/_unauthorized',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const UnauthorizedOauth2RedirectRoute =
+  UnauthorizedOauth2RedirectRouteImport.update({
+    id: '/oauth2/redirect',
+    path: '/oauth2/redirect',
+    getParentRoute: () => UnauthorizedRoute,
+  } as any)
+const UnauthorizedAuthRegisterRoute =
+  UnauthorizedAuthRegisterRouteImport.update({
+    id: '/auth/register',
+    path: '/auth/register',
+    getParentRoute: () => UnauthorizedRoute,
+  } as any)
+const UnauthorizedAuthLoginRoute = UnauthorizedAuthLoginRouteImport.update({
+  id: '/auth/login',
+  path: '/auth/login',
+  getParentRoute: () => UnauthorizedRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/auth/login': typeof UnauthorizedAuthLoginRoute
+  '/auth/register': typeof UnauthorizedAuthRegisterRoute
+  '/oauth2/redirect': typeof UnauthorizedOauth2RedirectRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/dashboard': typeof AuthenticatedDashboardRoute
+  '/auth/login': typeof UnauthorizedAuthLoginRoute
+  '/auth/register': typeof UnauthorizedAuthRegisterRoute
+  '/oauth2/redirect': typeof UnauthorizedOauth2RedirectRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
+  '/_unauthorized': typeof UnauthorizedRouteWithChildren
+  '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
+  '/_unauthorized/auth/login': typeof UnauthorizedAuthLoginRoute
+  '/_unauthorized/auth/register': typeof UnauthorizedAuthRegisterRoute
+  '/_unauthorized/oauth2/redirect': typeof UnauthorizedOauth2RedirectRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/dashboard'
+    | '/auth/login'
+    | '/auth/register'
+    | '/oauth2/redirect'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to: '/' | '/dashboard' | '/auth/login' | '/auth/register' | '/oauth2/redirect'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/_unauthorized'
+    | '/_authenticated/dashboard'
+    | '/_unauthorized/auth/login'
+    | '/_unauthorized/auth/register'
+    | '/_unauthorized/oauth2/redirect'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
+  UnauthorizedRoute: typeof UnauthorizedRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/_unauthorized': {
+      id: '/_unauthorized'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof UnauthorizedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -48,11 +127,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/dashboard': {
+      id: '/_authenticated/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AuthenticatedDashboardRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_unauthorized/oauth2/redirect': {
+      id: '/_unauthorized/oauth2/redirect'
+      path: '/oauth2/redirect'
+      fullPath: '/oauth2/redirect'
+      preLoaderRoute: typeof UnauthorizedOauth2RedirectRouteImport
+      parentRoute: typeof UnauthorizedRoute
+    }
+    '/_unauthorized/auth/register': {
+      id: '/_unauthorized/auth/register'
+      path: '/auth/register'
+      fullPath: '/auth/register'
+      preLoaderRoute: typeof UnauthorizedAuthRegisterRouteImport
+      parentRoute: typeof UnauthorizedRoute
+    }
+    '/_unauthorized/auth/login': {
+      id: '/_unauthorized/auth/login'
+      path: '/auth/login'
+      fullPath: '/auth/login'
+      preLoaderRoute: typeof UnauthorizedAuthLoginRouteImport
+      parentRoute: typeof UnauthorizedRoute
+    }
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
+interface UnauthorizedRouteChildren {
+  UnauthorizedAuthLoginRoute: typeof UnauthorizedAuthLoginRoute
+  UnauthorizedAuthRegisterRoute: typeof UnauthorizedAuthRegisterRoute
+  UnauthorizedOauth2RedirectRoute: typeof UnauthorizedOauth2RedirectRoute
+}
+
+const UnauthorizedRouteChildren: UnauthorizedRouteChildren = {
+  UnauthorizedAuthLoginRoute: UnauthorizedAuthLoginRoute,
+  UnauthorizedAuthRegisterRoute: UnauthorizedAuthRegisterRoute,
+  UnauthorizedOauth2RedirectRoute: UnauthorizedOauth2RedirectRoute,
+}
+
+const UnauthorizedRouteWithChildren = UnauthorizedRoute._addFileChildren(
+  UnauthorizedRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
+  UnauthorizedRoute: UnauthorizedRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
